@@ -1,58 +1,73 @@
-# Starting submission: Quantumglow as published
+# Falcon-512 votes, with approvals by reference
 
 ## The design
 
-This sheet is Quantumglow as the Alpenglow White Paper v1.2 describes it in Section 5.
+The sheet keeps the structure of the starting submission (approvals mode, unsigned shreds with
+the leader's notar vote as block commitment, Falcon-512 transactions with the key inline,
+ML-KEM-768 channels) and changes the evidence. It uses what the open profile admits: a lattice
+signature for consensus, 128-bit hashes, and an aggregate that is not yet a standard.
 
-- **Votes.** Notar and notar-fallback votes carry Ax, the paper's one-time hash signature
-  (WOTS with target sum, chain length 32, 39 chains, target 781, 24-byte hashes, a 16-byte nonce:
-  952 bytes). Skip, skip-fallback and final votes name no block, so each is a 24-byte hash reveal.
-- **Certificates.** Approvals mode: nodes broadcast approvals instead of certificates. Notar and
-  notar-fallback approvals carry a full Ax signature; the skip approval is a 24-byte reveal.
-  Nothing is sent by reference and nothing shares a datagram.
-- **Validator keys.** One key group with `path_levels` 0: every one-time key is sent to every
-  validator before the epoch, 13 keys per slot (9 for full signatures, 4 for reveals).
-- **Blocks.** Shreds carry no signature; the leader's notar vote is the block commitment, sent
-  through the 64 relays.
-- **Transactions.** Falcon-512 with the public key in the transaction. The paper allows
-  ML-DSA-44 or Falcon-512 and does not say where the key travels.
-- **Channels.** ML-KEM-768, with the handshake signed with SLH-DSA-SHA2-192s. The paper names
-  no handshake signature; this one keeps consensus hash-only.
-- **Finality proof.** A bundle of votes with their key paths.
+- **Votes.** Notar and notar-fallback votes carry a Falcon-512 signature (666 bytes) under the
+  validator's registered key. Skip, skip-fallback and final votes are 16-byte hash reveals.
+  There is no one-time signature in this design.
+- **Certificates.** Approvals mode.
+  - `NotarApproval`: a 16-byte reveal by reference when the sender itself cast a notar vote for
+    the block (`own-notar-vote`); otherwise (`any`) a Falcon-512 signature.
+  - `NotarFallbackApproval`: by reference to the sender's own notar vote or to its own j-th
+    notar-fallback vote; otherwise a Falcon-512 signature.
+  - `SkipApproval`: a 16-byte reveal.
+  - The pair `NotarApproval`, `FinalVote` is bundled: 8 + 16 + 16 + 44 = 84 wire bytes.
+- **Validator keys.** One key group of 16-byte hashes with `path_levels` 0, holding only the
+  nine reveal keys per slot. Falcon keys are long-term and registered on chain once.
+- **Blocks.** Shreds carry no signature. The block commitment is the leader's notar vote, a
+  Falcon-512 signature, sent through the 64 relays.
+- **Transactions.** Falcon-512, with the public key in the transaction.
+- **Channels.** ML-KEM-768, with the handshake signed with Falcon-512.
+- **Finality proof.** A LaZer aggregate of the Falcon-512 notar votes of 80% of stake.
 
-## Why each rule holds
+## Why each rule still holds
 
-- R1 to R3: every vote and approval is a one-time signature or a reveal under a key that only
-  its sender holds and that opens to the sender's on-chain root, so it is authentic,
-  attributable and transferable.
-- R4: reveals are used only for messages that name no block.
-- R5: the checker provisions the 13 keys per slot of the paper's Table 14.
-- R6, R7: approvals mode with the fixed 20% and 60% thresholds; no aggregation.
-- R8, R9: the block commitment is a signed notar vote of 992 payload bytes, the largest message.
-- R10: a third party can be given 300 notar approvals and 900 final votes with their paths
-  (854,824 bytes).
-- R11: 24-byte hashes are NIST category 3; ML-KEM-768 is category 3; Falcon-512 is category 1,
-  which the transaction floor admits.
-- R12: with a 16-byte nonce whose search starts at a secret point, Ax keeps 147 bits when the
-  leader chooses the block.
-- R13: a reference transaction is 1,714 bytes.
+- **R1 to R3.** Falcon-512 signatures and hash reveals are authentic, attributable and
+  transferable evidence in rules.md. A by-reference approval inherits these from the signed
+  vote it points to.
+- **R4.** Reveals stand for block-naming messages only by reference. A receiver counts one only
+  with the sender's signed vote for the same slot, and reads the block from that vote; the j-th
+  by-reference fallback approval pairs with the sender's j-th notar-fallback vote. A correct
+  node that approves a block it did not vote for uses the `any` variant.
+- **R5.** Nine one-time keys per slot, one per reveal a node could send. Falcon keys are
+  many-time.
+- **R6, R7.** Approvals mode with the fixed thresholds; nothing is aggregated on the voting
+  path. The LaZer aggregate is used only for the finality proof, which is built off that path.
+- **R8, R9.** The block commitment is a Falcon-512 notar vote. The largest message is 8 + 32 +
+  666 = 706 payload bytes.
+- **R10.** The finality proof is 8 + 32 + 188 + 73,500 = 73,728 bytes.
+- **R11.** Falcon-512 is NIST category 1 and lattice-based; 16-byte hashes are category 1;
+  ML-KEM-768 is category 3; LaZer is not a standard. The open profile admits all of them. The
+  paper profile would not admit Falcon-512 votes, 16-byte hashes or LaZer.
+- **R12.** There is no one-time signature, so nothing to check.
+- **R13.** Falcon-512 with an inline key: a reference transaction is 1,714 bytes, under 4,096.
+- **Budgets.** Consensus verification is 6.089 ms of one core in a good slot and 49.311 ms in
+  the worst, with Falcon-512 verification priced at 3.6 microseconds (the registry's figure).
 
 ## The cost, as the checker computes it
 
-| Part | Value |
-| --- | ---: |
-| Voting, good slot | 128,794,080 bit/s |
-| Voting, skipped slot | 9,113,920 bit/s |
-| Voting, worst slot | 577,294,880 bit/s |
-| Validator keys (a 5,616,000-byte list per epoch to each of 1,499 peers) | 18,707,520 bit/s |
-| **Score: consensus_bits_per_sec** | **155,905,959 bit/s** |
-| Classical Alpenglow in the same model (par) | 67,469,408 bit/s |
+| Part | Starting submission | This design |
+| --- | ---: | ---: |
+| Voting, good slot | 128,794,080 bit/s | 50,006,640 bit/s |
+| Voting, worst slot | 577,294,880 bit/s | 421,039,120 bit/s |
+| Key list per validator per epoch | 5,616,000 bytes | 2,592,000 bytes |
+| Validator keys | 18,707,520 bit/s | 8,634,240 bit/s |
+| Finality proof | 854,824 bytes | 73,728 bytes |
+| **Score: consensus_bits_per_sec** | **155,905,959** | **65,643,691** |
 
-The good-slot figure is the paper's 129 Mbit/s (Section 6.4), counted to 1,499 peers. The
-checker computes every number itself; they are repeated here only so a reader can follow them.
+Good slot: a 750-byte notar vote and one 84-byte datagram to 1,499 peers, 834 x 1,499 x 40 =
+50,006,640 bit/s. Key list: 9 x 16 bytes x 18,000 slots = 2,592,000 bytes.
 
 ## Limits
 
-This is the published design, stated as the baseline to beat. It is a statement about the
-rules, cost model and reference deployment of rules.md only. It says nothing about security on
-a real network, and it is not claimed to be optimal.
+The checker does not run Falcon-512, ML-KEM or LaZer: their sizes are the registry's and four
+message variants are reported as modelled, not executed. Security falls from category 3 to
+category 1 and rests on lattice assumptions, which the paper's own design avoids. The LaZer
+size is one published measurement at about a thousand signers. By-reference approvals rely on
+the paper's network model. The design is not claimed to be secure on a real network, optimal
+or new: Falcon-512 votes and LaZer aggregation are options the white paper itself lists.
