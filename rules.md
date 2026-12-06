@@ -88,6 +88,28 @@ is the worked example; `examples/` holds more.
 | `channels` | `kem`, and `auth`: the validator's identity signature on the handshake, held to the consensus floor |
 | `finality_proof` | `mode: "bundle"`, or `"aggregate"` with a scheme |
 
+### Messages
+
+The consensus logic sends eight messages (WP Tables 5, 14 and 18). Whether a message names a
+block is fixed here and is not a design choice.
+
+| Message | Names a block? | Most per node per slot | Sent when |
+| --- | --- | ---: | --- |
+| `NotarVote` | yes: slot and block hash | 1 | the node receives the block |
+| `NotarFallbackVote` | yes: slot and block hash | 3 | the node's fallback condition for that block holds |
+| `SkipVote` | no: slot only | 1 | the node's timeout fires |
+| `SkipFallbackVote` | no: slot only | 1 | the node's skip fallback condition holds |
+| `FinalVote` | no: slot only | 1 | the node records the notar cert of the block it voted for |
+| `NotarApproval` | yes: slot and block hash | 1 | the node records a weak notar cert |
+| `NotarFallbackApproval` | yes: slot and block hash | 4 | the node records a weak notar-fallback cert |
+| `SkipApproval` | no: slot only | 1 | the node records a weak skip cert |
+
+`SkipVote`, `SkipFallbackVote`, `FinalVote` and `SkipApproval` carry only their type and slot
+number (WP 5.2, "signing 0-bit messages"). A hash reveal under a one-time key reserved for that
+message, slot and validator is complete evidence for them: there is no payload to bind, and the
+key cannot be used for another slot or message. For the four messages that name a block, a
+reveal is admitted only by reference, as described below.
+
 ### Evidence
 
 | Kind | Written as | Adds to the message | Properties |
@@ -113,10 +135,17 @@ by reference:
 **By reference, exactly.** A by-reference message omits the block hash and has its own one-time
 key. A receiver counts it only when it also holds the referenced vote from the same sender for
 the same slot, and it reads the block from that vote; until the vote arrives it buffers the
-message. The j-th by-reference notar-fallback approval refers to the vote the sender signed with
-its j-th notar-fallback key, and to no other. A by-reference variant inherits the weaker of its
-own properties and the referenced vote's. A correct node that approves a block it did not vote
-for uses the `any` variant.
+message. There are exactly three by-reference cases, and the checker rejects any other:
+
+| Message | `when` | The vote it refers to |
+| --- | --- | --- |
+| `NotarApproval` | `own-notar-vote` | the sender's `NotarVote` in that slot |
+| `NotarFallbackApproval` | `own-notar-vote` | the sender's `NotarVote` in that slot |
+| `NotarFallbackApproval` | `own-notar-fallback-vote` | the j-th such approval refers to the `NotarFallbackVote` the sender signed with its j-th notar-fallback key, and to no other |
+
+All three satisfy R4. A by-reference variant inherits the weaker of its own properties and the
+referenced vote's. A correct node that approves a block it cast no such vote for uses the `any`
+variant.
 
 ### Key groups
 
@@ -250,11 +279,19 @@ Reported with the score: `stack_bits_per_sec`, `classical_consensus_bits_per_sec
 
 ## 6. What the reviewer checks
 
-The reviewer model does not choose the score. It returns valid only if: the single
-`pqglow_gate` check passed; every claim is true as written and inside this model; `proof.md`
-describes the declared sheet faithfully and ties each change to a rule; and it cannot describe a
-concrete way in which the declared sheet breaks one of R1 to R13 although the checker passed it.
-It does not reject for limits this document states, and it does not ask for novelty.
+The checker is the sole authority on rules R1 to R13, the budgets, the profile and every
+number. The reviewer model does not choose the score and does not re-derive the rules. It
+returns valid if and only if:
+
+1. the single `pqglow_gate` check passed;
+2. every claim is true as written: its numbers are the checker's, and it does not assert
+   security on a real network, optimality or novelty;
+3. `proof.md` does not contradict the declared sheet. A component that is the same as in the
+   starting submission (section 9) may be described as unchanged or left out. Missing detail is
+   not a reason to reject; a statement that contradicts the sheet is.
+
+If the reviewer believes the checker passed a sheet that breaks a rule, it still judges by 1 to
+3 and says so in its reason.
 
 ## 7. Profile
 
@@ -294,3 +331,22 @@ is ready within 20 ms (R7), so approvals remain the practical certificate mode.
   priced.
 - **Security statements are classical and per primitive.** A 192-bit hash output gives about 96
   bits against Grover search, which is what NIST category 3 assumes.
+
+## 9. The starting submission
+
+Quantumglow as published, component by component. "Unchanged" in a `proof.md` means equal to this.
+
+| Component | Starting submission |
+| --- | --- |
+| One-time signature | Ax: target-sum, 24-byte hashes, 39 chains of radix 32, target sum 781, 16-byte nonce (952 bytes) |
+| `NotarVote`, `NotarFallbackVote` | a full Ax signature |
+| `SkipVote`, `SkipFallbackVote`, `FinalVote` | a 24-byte hash reveal |
+| Certificates | approvals mode, no bundles |
+| `NotarApproval`, `NotarFallbackApproval` | a full Ax signature, no by-reference variant |
+| `SkipApproval` | a 24-byte hash reveal |
+| Validator keys | one key group of 24-byte hashes, `path_levels` 0: 13 keys per slot, all cached |
+| Blocks | granularity `block`; the block commitment is the leader's notar vote |
+| Transactions | Falcon-512, public key `inline` |
+| Channels | ML-KEM-768; handshake signed with SLH-DSA-SHA2-192s |
+| Finality proof | `bundle` |
+| Score | 155,905,959 bit/s |
