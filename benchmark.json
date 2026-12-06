@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "name": "pqglow-open",
+  "tracks": [
+    {
+      "name": "main",
+      "description": "Design how Solana's post-quantum Alpenglow authenticates votes, certificates, blocks, transactions and validator keys, with every listed primitive admitted: lattice signatures such as Falcon-512, 128-bit security and research-grade aggregates. A protected checker verifies one design sheet against the conditions the white paper's proofs rely on, builds and attacks its hash-based messages, and computes the score: bit/s a validator uploads for consensus, lower is better. Quantumglow as published scores 155,905,959; classical Alpenglow, which is not post-quantum, is 67,469,408 in the same model.",
+      "category": "cryptography",
+      "mode": "pareto",
+      "promotionMode": "automatic",
+      "direction": "-",
+      "objectives": [
+        {
+          "name": "consensus_bits_per_sec",
+          "direction": "-"
+        }
+      ],
+      "paretoPolicies": {
+        "scoring": {},
+        "validity": {}
+      },
+      "editablePaths": [
+        "submission"
+      ],
+      "submissionAdmission": {
+        "version": 1,
+        "submissionReferencesEnabled": false
+      },
+      "setupCommand": [
+        "llm-verifier",
+        "intake",
+        "--root",
+        ".",
+        "--out",
+        ".yukon/work/intake.json"
+      ],
+      "benchmarkCommand": [
+        "llm-verifier",
+        "finalize",
+        "--intake",
+        ".yukon/work/intake.json",
+        "--initial",
+        ".yukon/work/initial.json",
+        "--initial-review",
+        ".yukon/work/review.json",
+        "--score",
+        ".yukon/score.json",
+        "--dossier",
+        ".yukon/dossier.json"
+      ],
+      "scorePath": ".yukon/score.json",
+      "maxSubmissionBytes": 262144,
+      "runner": {
+        "provider": "github-actions",
+        "workflow": "benchmark.yml",
+        "scoreArtifactName": "benchmark-score",
+        "maxConcurrentWorkflows": 2,
+        "artifactArchive": {
+          "prefixes": [
+            "llmv-",
+            "verifier-"
+          ]
+        }
+      }
+    }
+  ]
+}

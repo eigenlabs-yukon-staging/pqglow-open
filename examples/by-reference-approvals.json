@@ -1,0 +1,133 @@
+{
+  "name": "Example: approvals by reference",
+  "hash_based": {
+    "ots": {
+      "ax": {
+        "family": "target-sum",
+        "hash_bytes": 24,
+        "radices": {
+          "32": 39
+        },
+        "target_sum": 781,
+        "nonce_bytes": 16
+      }
+    },
+    "groups": {
+      "epoch": {
+        "hash_bytes": 24,
+        "path_levels": 0
+      }
+    }
+  },
+  "votes": {
+    "NotarVote": {
+      "evidence": {
+        "kind": "ots",
+        "ots": "ax",
+        "group": "epoch"
+      }
+    },
+    "NotarFallbackVote": {
+      "evidence": {
+        "kind": "ots",
+        "ots": "ax",
+        "group": "epoch"
+      }
+    },
+    "SkipVote": {
+      "evidence": {
+        "kind": "reveal",
+        "group": "epoch"
+      }
+    },
+    "SkipFallbackVote": {
+      "evidence": {
+        "kind": "reveal",
+        "group": "epoch"
+      }
+    },
+    "FinalVote": {
+      "evidence": {
+        "kind": "reveal",
+        "group": "epoch"
+      }
+    }
+  },
+  "certificates": {
+    "mode": "approvals",
+    "approvals": {
+      "NotarApproval": {
+        "variants": [
+          {
+            "when": "own-notar-vote",
+            "evidence": {
+              "kind": "reveal",
+              "group": "epoch"
+            }
+          },
+          {
+            "when": "any",
+            "evidence": {
+              "kind": "ots",
+              "ots": "ax",
+              "group": "epoch"
+            }
+          }
+        ]
+      },
+      "NotarFallbackApproval": {
+        "variants": [
+          {
+            "when": "own-notar-vote",
+            "evidence": {
+              "kind": "reveal",
+              "group": "epoch"
+            }
+          },
+          {
+            "when": "own-notar-fallback-vote",
+            "evidence": {
+              "kind": "reveal",
+              "group": "epoch"
+            }
+          },
+          {
+            "when": "any",
+            "evidence": {
+              "kind": "ots",
+              "ots": "ax",
+              "group": "epoch"
+            }
+          }
+        ]
+      },
+      "SkipApproval": {
+        "evidence": {
+          "kind": "reveal",
+          "group": "epoch"
+        }
+      }
+    },
+    "bundles": [
+      [
+        "NotarApproval",
+        "FinalVote"
+      ]
+    ]
+  },
+  "blocks": {
+    "granularity": "block",
+    "evidence": "notar-vote"
+  },
+  "transactions": {
+    "scheme": "falcon-512",
+    "public_key": "inline"
+  },
+  "channels": {
+    "kem": "ml-kem-768",
+    "auth": "slh-dsa-sha2-192s"
+  },
+  "finality_proof": {
+    "mode": "bundle"
+  }
+}

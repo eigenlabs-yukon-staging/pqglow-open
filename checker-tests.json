@@ -1,0 +1,193 @@
+[
+ {
+  "id": "starting-submission",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Quantumglow as published\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"32\": 39\n    },\n    \"target_sum\": 781,\n    \"nonce_bytes\": 16\n   }\n  },\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 0\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"NotarFallbackApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": []\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": true,
+   "stage": "verified",
+   "consensus_bits_per_sec": 155905959,
+   "key_list_bytes_per_epoch": 5616000,
+   "one_time_keys_per_slot": 13,
+   "rejection_tests": 513
+  }
+ },
+ {
+  "id": "example-open-falcon-votes",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Example (open profile): Falcon-512 votes\",\n \"hash_based\": {\n  \"ots\": {},\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 16,\n    \"path_levels\": 0\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"sig\",\n    \"scheme\": \"falcon-512\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"sig\",\n    \"scheme\": \"falcon-512\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"variants\": [\n     {\n      \"when\": \"own-notar-vote\",\n      \"evidence\": {\n       \"kind\": \"reveal\",\n       \"group\": \"epoch\"\n      }\n     },\n     {\n      \"when\": \"any\",\n      \"evidence\": {\n       \"kind\": \"sig\",\n       \"scheme\": \"falcon-512\"\n      }\n     }\n    ]\n   },\n   \"NotarFallbackApproval\": {\n    \"variants\": [\n     {\n      \"when\": \"own-notar-vote\",\n      \"evidence\": {\n       \"kind\": \"reveal\",\n       \"group\": \"epoch\"\n      }\n     },\n     {\n      \"when\": \"own-notar-fallback-vote\",\n      \"evidence\": {\n       \"kind\": \"reveal\",\n       \"group\": \"epoch\"\n      }\n     },\n     {\n      \"when\": \"any\",\n      \"evidence\": {\n       \"kind\": \"sig\",\n       \"scheme\": \"falcon-512\"\n      }\n     }\n    ]\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": [\n   [\n    \"NotarApproval\",\n    \"FinalVote\"\n   ]\n  ]\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"falcon-512\"\n },\n \"finality_proof\": {\n  \"mode\": \"aggregate\",\n  \"aggregate\": \"falcon512-lazer\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": true,
+   "stage": "verified",
+   "consensus_bits_per_sec": 65643691
+  }
+ },
+ {
+  "id": "example-by-reference-approvals",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Example: approvals by reference\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"32\": 39\n    },\n    \"target_sum\": 781,\n    \"nonce_bytes\": 16\n   }\n  },\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 0\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"variants\": [\n     {\n      \"when\": \"own-notar-vote\",\n      \"evidence\": {\n       \"kind\": \"reveal\",\n       \"group\": \"epoch\"\n      }\n     },\n     {\n      \"when\": \"any\",\n      \"evidence\": {\n       \"kind\": \"ots\",\n       \"ots\": \"ax\",\n       \"group\": \"epoch\"\n      }\n     }\n    ]\n   },\n   \"NotarFallbackApproval\": {\n    \"variants\": [\n     {\n      \"when\": \"own-notar-vote\",\n      \"evidence\": {\n       \"kind\": \"reveal\",\n       \"group\": \"epoch\"\n      }\n     },\n     {\n      \"when\": \"own-notar-fallback-vote\",\n      \"evidence\": {\n       \"kind\": \"reveal\",\n       \"group\": \"epoch\"\n      }\n     },\n     {\n      \"when\": \"any\",\n      \"evidence\": {\n       \"kind\": \"ots\",\n       \"ots\": \"ax\",\n       \"group\": \"epoch\"\n      }\n     }\n    ]\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": [\n   [\n    \"NotarApproval\",\n    \"FinalVote\"\n   ]\n  ]\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": true,
+   "stage": "verified",
+   "consensus_bits_per_sec": 103149793
+  }
+ },
+ {
+  "id": "example-hot-cold-keys",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Example: hot and cold key groups\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"32\": 39\n    },\n    \"target_sum\": 781,\n    \"nonce_bytes\": 16\n   }\n  },\n  \"groups\": {\n   \"hot\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 0\n   },\n   \"cold\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 4\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"hot\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"cold\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"hot\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"cold\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"hot\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"variants\": [\n     {\n      \"when\": \"own-notar-vote\",\n      \"evidence\": {\n       \"kind\": \"reveal\",\n       \"group\": \"hot\"\n      }\n     },\n     {\n      \"when\": \"any\",\n      \"evidence\": {\n       \"kind\": \"ots\",\n       \"ots\": \"ax\",\n       \"group\": \"cold\"\n      }\n     }\n    ]\n   },\n   \"NotarFallbackApproval\": {\n    \"variants\": [\n     {\n      \"when\": \"own-notar-vote\",\n      \"evidence\": {\n       \"kind\": \"reveal\",\n       \"group\": \"cold\"\n      }\n     },\n     {\n      \"when\": \"own-notar-fallback-vote\",\n      \"evidence\": {\n       \"kind\": \"reveal\",\n       \"group\": \"cold\"\n      }\n     },\n     {\n      \"when\": \"any\",\n      \"evidence\": {\n       \"kind\": \"ots\",\n       \"ots\": \"ax\",\n       \"group\": \"cold\"\n      }\n     }\n    ]\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"hot\"\n    }\n   }\n  },\n  \"bundles\": [\n   [\n    \"NotarApproval\",\n    \"FinalVote\"\n   ]\n  ]\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": true,
+   "stage": "verified",
+   "consensus_bits_per_sec": 86399368
+  }
+ },
+ {
+  "id": "reject-reveal-names-a-block",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Quantumglow as published\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"32\": 39\n    },\n    \"target_sum\": 781,\n    \"nonce_bytes\": 16\n   }\n  },\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 0\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"NotarFallbackApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": []\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": false,
+   "consensus_bits_per_sec": 0
+  }
+ },
+ {
+  "id": "reject-mac-approval",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Quantumglow as published\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"32\": 39\n    },\n    \"target_sum\": 781,\n    \"nonce_bytes\": 16\n   }\n  },\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 0\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"evidence\": {\n     \"kind\": \"mac\"\n    }\n   },\n   \"NotarFallbackApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": []\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": false,
+   "consensus_bits_per_sec": 0
+  }
+ },
+ {
+  "id": "reject-classical-transactions",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Quantumglow as published\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"32\": 39\n    },\n    \"target_sum\": 781,\n    \"nonce_bytes\": 16\n   }\n  },\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 0\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"NotarFallbackApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": []\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"ed25519\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": false,
+   "consensus_bits_per_sec": 0
+  }
+ },
+ {
+  "id": "reject-short-nonce",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Quantumglow as published\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"32\": 39\n    },\n    \"target_sum\": 781,\n    \"nonce_bytes\": 3\n   }\n  },\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 0\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"NotarFallbackApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": []\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": false,
+   "consensus_bits_per_sec": 0
+  }
+ },
+ {
+  "id": "reject-oversize-packet",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Quantumglow as published\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"32\": 39\n    },\n    \"target_sum\": 781,\n    \"nonce_bytes\": 16\n   }\n  },\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 8\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"NotarFallbackApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": []\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": false,
+   "consensus_bits_per_sec": 0
+  }
+ },
+ {
+  "id": "reject-slow-signature",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Quantumglow as published\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"128\": 28\n    },\n    \"target_sum\": 2295,\n    \"nonce_bytes\": 16\n   }\n  },\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 0\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"NotarFallbackApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": []\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": false,
+   "consensus_bits_per_sec": 0
+  }
+ },
+ {
+  "id": "reject-unknown-field",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Quantumglow as published\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"32\": 39\n    },\n    \"target_sum\": 781,\n    \"nonce_bytes\": 16\n   }\n  },\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 0\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"NotarFallbackApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": []\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n },\n \"bogus\": 1\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": false,
+   "consensus_bits_per_sec": 0
+  }
+ },
+ {
+  "id": "reject-hostile-path-levels",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\n \"name\": \"Quantumglow as published\",\n \"hash_based\": {\n  \"ots\": {\n   \"ax\": {\n    \"family\": \"target-sum\",\n    \"hash_bytes\": 24,\n    \"radices\": {\n     \"32\": 39\n    },\n    \"target_sum\": 781,\n    \"nonce_bytes\": 16\n   }\n  },\n  \"groups\": {\n   \"epoch\": {\n    \"hash_bytes\": 24,\n    \"path_levels\": 4000000000\n   }\n  }\n },\n \"votes\": {\n  \"NotarVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"NotarFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"ots\",\n    \"ots\": \"ax\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"SkipFallbackVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  },\n  \"FinalVote\": {\n   \"evidence\": {\n    \"kind\": \"reveal\",\n    \"group\": \"epoch\"\n   }\n  }\n },\n \"certificates\": {\n  \"mode\": \"approvals\",\n  \"approvals\": {\n   \"NotarApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"NotarFallbackApproval\": {\n    \"evidence\": {\n     \"kind\": \"ots\",\n     \"ots\": \"ax\",\n     \"group\": \"epoch\"\n    }\n   },\n   \"SkipApproval\": {\n    \"evidence\": {\n     \"kind\": \"reveal\",\n     \"group\": \"epoch\"\n    }\n   }\n  },\n  \"bundles\": []\n },\n \"blocks\": {\n  \"granularity\": \"block\",\n  \"evidence\": \"notar-vote\"\n },\n \"transactions\": {\n  \"scheme\": \"falcon-512\",\n  \"public_key\": \"inline\"\n },\n \"channels\": {\n  \"kem\": \"ml-kem-768\",\n  \"auth\": \"slh-dsa-sha2-192s\"\n },\n \"finality_proof\": {\n  \"mode\": \"bundle\"\n }\n}\n"
+   ]
+  },
+  "expected": {
+   "passed": false,
+   "consensus_bits_per_sec": 0
+  }
+ },
+ {
+  "id": "reject-not-json",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\"name\": \"a\", "
+   ]
+  },
+  "expected": {
+   "passed": false,
+   "stage": "policy_rejected",
+   "consensus_bits_per_sec": 0
+  }
+ },
+ {
+  "id": "reject-duplicate-keys",
+  "check": "pqglow_gate",
+  "inputs": {
+   "design": [
+    "{\"name\": \"a\", \"name\": \"b\"}"
+   ]
+  },
+  "expected": {
+   "passed": false,
+   "stage": "policy_rejected",
+   "consensus_bits_per_sec": 0
+  }
+ }
+]
