@@ -1,58 +1,93 @@
-# Starting submission: Quantumglow as published
+# Four key groups, 16-byte target-sum encodings: 36,686,335 bit/s
 
-## The design
+## The design, component by component
 
-This sheet is Quantumglow as the Alpenglow White Paper v1.2 describes it in Section 5.
+**One-time signatures** (both target-sum, 16-byte hashes, verified for real by the checker):
 
-- **Votes.** Notar and notar-fallback votes carry Ax, the paper's one-time hash signature
-  (WOTS with target sum, chain length 32, 39 chains, target 781, 24-byte hashes, a 16-byte nonce:
-  952 bytes). Skip, skip-fallback and final votes name no block, so each is a 24-byte hash reveal.
-- **Certificates.** Approvals mode: nodes broadcast approvals instead of certificates. Notar and
-  notar-fallback approvals carry a full Ax signature; the skip approval is a 24-byte reveal.
-  Nothing is sent by reference and nothing shares a datagram.
-- **Validator keys.** One key group with `path_levels` 0: every one-time key is sent to every
-  validator before the epoch, 13 keys per slot (9 for full signatures, 4 for reveals).
-- **Blocks.** Shreds carry no signature; the leader's notar vote is the block commitment, sent
-  through the 64 relays.
-- **Transactions.** Falcon-512 with the public key in the transaction. The paper allows
-  ML-DSA-44 or Falcon-512 and does not say where the key travels.
-- **Channels.** ML-KEM-768, with the handshake signed with SLH-DSA-SHA2-192s. The paper names
-  no handshake signature; this one keeps consensus hash-only.
-- **Finality proof.** A bundle of votes with their key paths.
+- `nv`: 18 chains of radix 227, target sum 2362, 17-byte nonce: 305 bytes, 1,713 compressions to
+  verify, 4,091 compressions of key generation, 128 security bits and 128 chosen-message bits.
+- `fb`: 21 chains of radix 112, target sum 1603, 18-byte nonce: 354 bytes, 736 compressions to
+  verify, 128 security bits and 128 chosen-message bits.
 
-## Why each rule holds
+**Votes.**
 
-- R1 to R3: every vote and approval is a one-time signature or a reveal under a key that only
-  its sender holds and that opens to the sender's on-chain root, so it is authentic,
-  attributable and transferable.
-- R4: reveals are used only for messages that name no block.
-- R5: the checker provisions the 13 keys per slot of the paper's Table 14.
-- R6, R7: approvals mode with the fixed 20% and 60% thresholds; no aggregation.
-- R8, R9: the block commitment is a signed notar vote of 992 payload bytes, the largest message.
-- R10: a third party can be given 300 notar approvals and 900 final votes with their paths
-  (854,824 bytes).
-- R11: 24-byte hashes are NIST category 3; ML-KEM-768 is category 3; Falcon-512 is category 1,
-  which the transaction floor admits.
-- R12: with a 16-byte nonce whose search starts at a secret point, Ax keeps 147 bits when the
-  leader chooses the block.
-- R13: a reference transaction is 1,714 bytes.
+- `NotarVote`: one-time signature `nv` in key group `hot`.
+- `NotarFallbackVote`: one-time signature `fb` in key group `fall`.
+- `SkipVote`: a 16-byte hash reveal in key group `sk`.
+- `SkipFallbackVote`: a 16-byte hash reveal in key group `sf`.
+- `FinalVote`: a 16-byte hash reveal in key group `hot`.
 
-## The cost, as the checker computes it
+**Certificates.** Mode `approvals` (no certificate messages). One bundle:
+`["NotarApproval", "FinalVote"]`, the one pair rules.md admits as triggered by the same event.
 
-| Part | Value |
-| --- | ---: |
-| Voting, good slot | 128,794,080 bit/s |
-| Voting, skipped slot | 9,113,920 bit/s |
-| Voting, worst slot | 577,294,880 bit/s |
-| Validator keys (a 5,616,000-byte list per epoch to each of 1,499 peers) | 18,707,520 bit/s |
-| **Score: consensus_bits_per_sec** | **155,905,959 bit/s** |
-| Classical Alpenglow in the same model (par) | 67,469,408 bit/s |
+- `NotarApproval`: when the sender cast its own notar vote for the block, a 16-byte hash reveal in
+  group `hot` sent by reference to that vote (no block hash; its own reserved one-time key);
+  otherwise (`any`) one-time signature `fb` over slot and block hash, in group `sf`.
+- `NotarFallbackApproval`: one-time signature `fb` over slot and block hash, in group `fall`
+  (no by-reference variant).
+- `SkipApproval`: a 16-byte hash reveal in group `fall`.
 
-The good-slot figure is the paper's 129 Mbit/s (Section 6.4), counted to 1,499 peers. The
-checker computes every number itself; they are repeated here only so a reader can follow them.
+**Validator keys.** Four groups, all 16-byte hashes:
 
-## Limits
+| Group | Members | Leaves per slot | `path_levels` | Cached nodes per epoch |
+| --- | --- | ---: | ---: | ---: |
+| `hot` | NotarVote, NotarApproval (by reference), FinalVote | 3 | 0 | 54,000 |
+| `fall` | 3 NotarFallbackVote, 4 NotarFallbackApproval, SkipApproval | 8 | 6 | 2,250 |
+| `sf` | SkipFallbackVote, NotarApproval (`any`) | 2 | 6 | 563 |
+| `sk` | SkipVote | 1 | 6 | 282 |
 
-This is the published design, stated as the baseline to beat. It is a statement about the
-rules, cost model and reference deployment of rules.md only. It says nothing about security on
-a real network, and it is not claimed to be optimal.
+14 one-time keys per slot; key list 913,520 bytes per epoch.
+
+**Blocks.** Granularity `block`: shreds are unsigned and the block commitment is the leader's
+notar vote, sent through the 64 relays (unchanged from the starting submission).
+
+**Transactions.** Falcon-512 with the public key in a registry (checked and reported, not scored).
+
+**Channels.** ML-KEM-512, handshake signed with Falcon-512.
+
+**Finality proof.** `bundle` (votes and approvals with their key paths; 519,124 bytes, reported,
+not scored).
+
+## What changes from the starting submission, and why each rule still holds
+
+- **Ax replaced by two 16-byte target-sum encodings** (R11, R12, budgets). The open profile's
+  consensus floor is NIST category 1 (128 bits) and admits hash constructions with 16-byte
+  outputs. The checker reports 128 security bits and 128 chosen-message bits for both encodings,
+  honest-signing failure below 2^-128, key generation within 4,096 compressions per key and the
+  per-slot total within 65,536, and expected signing within 65,536 compressions.
+- **NotarApproval by reference** (R3, R4). The by-reference variant is one of the three cases
+  rules.md section 2 admits: it names the block only through the sender's own signed NotarVote
+  for that slot, uses its own one-time key (R5), and inherits that vote's authenticity,
+  attributability and transferability. A sender without such a vote uses the `any` variant, a
+  full `fb` signature over the block hash.
+- **Reveals for messages that name no block** (R4). SkipVote, SkipFallbackVote, FinalVote and
+  SkipApproval carry only their type and slot (rules.md section 2 and WP 5.2, "signing 0-bit
+  messages"); a reveal under a one-time key reserved for that message, slot and validator is
+  complete evidence for them. No message that names a block uses a reveal except the
+  by-reference NotarApproval above.
+- **NotarFallbackApproval always a full signature.** No by-reference keys are provisioned for it;
+  every instance signs slot and block hash.
+- **Bundle** (R9). NotarApproval and FinalVote share one datagram when both are sent; this is the
+  only pair rules.md section 2 admits for `bundles`.
+- **Key groups with Merkle paths** (R1 to R3, R5, R10). Every one-time key still opens to the
+  validator's single on-chain root; groups with `path_levels` 6 carry six path hashes per message
+  and validators cache the nodes six levels up. The checker builds these trees at full depth,
+  checks the evidence opens to the epoch root in exactly the analysed bytes, and counts the cached
+  nodes by enumeration.
+- **ML-KEM-512 and Falcon-512 channels** (R11). Category 1, lattice: admitted for channels in
+  the open profile.
+- **Falcon-512 transactions in a registry** (R13). Stateless many-time, 817-byte transaction.
+- **R6, R7**: approvals mode with the fixed 20% and 60% thresholds, no aggregation.
+- **R8**: the block commitment is the leader's NotarVote, a one-time signature: attributable and
+  transferable.
+- **R9**: the largest payload is 490 bytes, within 1,160.
+
+## Checker result
+
+`pqglow_gate` returns `passed: true`, stage `verified`, `consensus_bits_per_sec` 36,686,335 under
+the open profile. Good-slot verification 45.763 ms (budget 50), worst slot 197.540 ms (budget
+200). 9 message variants executed, 414 rejection tests.
+
+This is a statement about the rules, cost model and reference deployment of rules.md only. It is
+not a claim that the design is secure on a real network, that it is optimal, or that any idea in
+it is new.
